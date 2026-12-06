@@ -158,6 +158,16 @@ def test_an_lfs_object_over_the_limit_is_refused(repo: Repo) -> None:
     assert "big.bin: LFS object is 3.0 MiB, over --max-lfs-size 2.0 MiB\n" in result.out
 
 
+def test_an_lfs_object_at_the_limit_passes_and_one_byte_over_is_refused(repo: Repo) -> None:
+    repo.track()
+    repo.stage("at.bin", pointer_for(b"x" * 2048))
+    assert repo.check("--max-lfs-size", "2048").code == 0
+    repo.stage("at.bin", pointer_for(b"x" * 2049))
+    result = repo.check("--max-lfs-size", "2048")
+    assert result.code == 1
+    assert "at.bin: LFS object is" in result.out
+
+
 def test_a_file_outside_lfs_over_the_limit_is_refused(repo: Repo) -> None:
     repo.track()
     repo.stage("data.csv", RAW)
