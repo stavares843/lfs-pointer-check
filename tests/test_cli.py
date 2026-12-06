@@ -114,6 +114,24 @@ def test_a_deleted_file_is_skipped(repo: Repo) -> None:
     assert repo.check("old.bin").code == 0
 
 
+def test_an_unmerged_path_is_skipped(repo: Repo) -> None:
+    repo.track()
+    repo.stage("clash.bin", RAW)
+    repo.commit()
+    repo.git("switch", "--quiet", "--create", "other")
+    repo.stage("clash.bin", RAW + b"other")
+    repo.commit()
+    repo.git("switch", "--quiet", "main")
+    repo.stage("clash.bin", RAW + b"main")
+    repo.commit()
+    merge = subprocess.run([GIT, "merge", "--quiet", "other"], cwd=repo.root, capture_output=True, check=False)
+    assert merge.returncode == 1
+    assert repo.git("ls-files", "--unmerged", "clash.bin")
+    assert repo.check().code == 0
+    assert repo.check("--all").code == 0
+    assert repo.check("clash.bin").code == 0
+
+
 def test_the_staged_attributes_decide_not_the_working_tree(repo: Repo) -> None:
     repo.stage("video.bin", RAW)
     repo.write(".gitattributes", b"*.bin filter=lfs\n")
