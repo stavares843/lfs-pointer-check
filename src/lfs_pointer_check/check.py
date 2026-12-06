@@ -49,7 +49,7 @@ def check(git: Git, paths: Iterable[str], limits: Limits) -> list[Finding]:
         size = sizes[entry.oid]
         if filters.get(entry.path) != "lfs":
             if limits.max_size is not None and size > limits.max_size:
-                problem = f"{format_size(size)}, over --max-size {format_size(limits.max_size)}; track it with Git LFS"
+                problem = f"{_over(size, '--max-size', limits.max_size)}; track it with Git LFS"
                 findings.append(Finding(entry.path, problem))
             continue
         if size == 0:
@@ -62,23 +62,28 @@ def check(git: Git, paths: Iterable[str], limits: Limits) -> list[Finding]:
         if pointer is None:
             findings.append(_raw(entry.path, f"staged as raw content ({format_size(size)}), not as an LFS pointer"))
         elif limits.max_lfs_size is not None and pointer.size > limits.max_lfs_size:
-            problem = (
-                f"LFS object is {format_size(pointer.size)}, over --max-lfs-size {format_size(limits.max_lfs_size)}"
-            )
+            problem = f"LFS object is {_over(pointer.size, '--max-lfs-size', limits.max_lfs_size)}"
             findings.append(Finding(entry.path, problem))
     return findings
 
 
 def format_size(size: int) -> str:
-    """`size` bytes in the largest binary unit that keeps it at 1 or more."""
+    """`size` bytes in the largest binary unit that keeps it at 1 or more once rounded."""
     if size < 1024:  # noqa: PLR2004  the first binary unit
         return f"{size} B"
-    value = float(size)
-    for unit in ("KiB", "MiB", "GiB"):
+    value = size / 1024
+    for unit in ("KiB", "MiB"):
+        if round(value, 1) < 1024:  # noqa: PLR2004
+            return f"{value:.1f} {unit}"
         value /= 1024
-        if value < 1024 or unit == "GiB":  # noqa: PLR2004
-            break
-    return f"{value:.1f} {unit}"
+    return f"{value:.1f} GiB"
+
+
+def _over(size: int, option: str, limit: int) -> str:
+    shown, limit_shown = format_size(size), format_size(limit)
+    if shown == limit_shown:
+        shown, limit_shown = f"{shown} ({size} B)", f"{limit_shown} ({limit} B)"
+    return f"{shown}, over {option} {limit_shown}"
 
 
 def _raw(path: str, problem: str) -> Finding:

@@ -197,6 +197,16 @@ def test_a_file_outside_lfs_over_the_limit_is_refused(repo: Repo) -> None:
     assert "video.bin" not in result.out
 
 
+def test_a_size_that_rounds_to_the_limit_shows_exact_bytes(repo: Repo) -> None:
+    repo.track()
+    repo.stage("data.csv", b"x" * (1024**2 + 1))
+    repo.stage("video.bin", pointer_for(b"x" * (1024**2 + 1)))
+    result = repo.check("--max-size", "1M", "--max-lfs-size", "1M")
+    assert result.code == 1
+    assert "data.csv: 1.0 MiB (1048577 B), over --max-size 1.0 MiB (1048576 B);" in result.out
+    assert "video.bin: LFS object is 1.0 MiB (1048577 B), over --max-lfs-size 1.0 MiB (1048576 B)\n" in result.out
+
+
 def test_it_runs_without_git_lfs_on_path(repo: Repo, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
