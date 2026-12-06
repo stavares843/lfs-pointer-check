@@ -23,13 +23,13 @@ from lfs_pointer_check.git import Git, GitError
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-_SIZE = re.compile(r"(\d+)\s*([KMG]?)(?:i?B)?", re.IGNORECASE)
+_SIZE_ARGUMENT = re.compile(r"(\d+)\s*([KMG]?)(?:i?B)?", re.IGNORECASE)
 _UNITS = {"": 1, "K": 1024, "M": 1024**2, "G": 1024**3}
 
 
 def parse_size(text: str) -> int:
     """A size such as `500K`, `10M`, `1GiB` or `2048`, in bytes; the units are binary."""
-    match = _SIZE.fullmatch(text.strip())
+    match = _SIZE_ARGUMENT.fullmatch(text.strip())
     if match is None:
         raise argparse.ArgumentTypeError(f"{text!r} is not a size such as 2048, 500K, 10M or 1G")
     return int(match[1]) * _UNITS[match[2].upper()]

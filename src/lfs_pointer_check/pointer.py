@@ -33,7 +33,7 @@ MAX_POINTER_SIZE = 1024
 
 _KEY = re.compile(r"[a-z0-9.-]+")
 _OID = re.compile(r"sha256:[0-9a-f]{64}")
-_SIZE = re.compile(r"0|[1-9][0-9]*")
+_SIZE_VALUE = re.compile(r"0|[1-9][0-9]*")
 
 
 class PointerError(ValueError):
@@ -63,7 +63,7 @@ def parse_pointer(data: bytes) -> Pointer:
     if oid is None or not _OID.fullmatch(oid):
         raise PointerError("no `oid sha256:<64 lower case hex digits>` line")
     size = values.get("size")
-    if size is None or not _SIZE.fullmatch(size):
+    if size is None or not _SIZE_VALUE.fullmatch(size):
         raise PointerError("no `size <bytes>` line")
     return Pointer(oid=oid, size=int(size))
 
