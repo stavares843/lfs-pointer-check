@@ -55,7 +55,7 @@ def check(git: Git, paths: Iterable[str], limits: Limits) -> list[Finding]:
         if size == 0:
             continue
         try:
-            pointer = parse_pointer(blobs.get(entry.oid, b"")) if size < MAX_POINTER_SIZE else None
+            pointer = parse_pointer(blobs[entry.oid]) if entry.oid in blobs else None
         except PointerError as error:
             findings.append(_raw(entry.path, f"staged blob is not a valid LFS pointer ({error})"))
             continue
