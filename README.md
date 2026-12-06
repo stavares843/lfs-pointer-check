@@ -3,6 +3,8 @@
 A pre-commit hook that refuses files `.gitattributes` sends through Git LFS but that were staged as raw
 content instead of an LFS pointer.
 
+![Terminal animation of lfs-pointer-check running](https://raw.githubusercontent.com/stavares843/lfs-pointer-check/main/docs/lfs-pointer-check.gif)
+
 ## The problem
 
 A path marked `filter=lfs` in `.gitattributes` is meant to reach the repository as a small pointer file,
