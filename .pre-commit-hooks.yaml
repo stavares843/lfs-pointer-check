@@ -1,0 +1,6 @@
+- id: lfs-pointer-check
+  name: Git LFS files are staged as pointers
+  description: Refuses files .gitattributes sends through Git LFS that were staged as raw content instead of an LFS pointer.
+  entry: lfs-pointer-check
+  language: python
+  stages: [pre-commit]
