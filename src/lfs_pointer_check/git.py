@@ -71,7 +71,7 @@ class Git:
         return {fields[i]: fields[i + 2] for i in range(0, len(fields), 3)}
 
     def sizes(self, oids: Iterable[str]) -> dict[str, int]:
-        """The size in bytes of each blob."""
+        """Each blob's size in bytes, read from its object header without loading the content."""
         stdin = "".join(f"{oid}\n" for oid in oids).encode()
         if not stdin:
             return {}
@@ -82,7 +82,7 @@ class Git:
         return sizes
 
     def blobs(self, oids: Iterable[str]) -> dict[str, bytes]:
-        """The content of each blob."""
+        """Each blob's full content, all held in memory at once, so pass only blobs small enough to be pointers."""
         stdin = "".join(f"{oid}\n" for oid in oids).encode()
         if not stdin:
             return {}
